@@ -277,7 +277,7 @@
 
   function markHot(track) {
     const cards = [...track.children];
-    const center = window.innerWidth * 0.55;
+    const center = wide() ? window.innerWidth * 0.55 : track.getBoundingClientRect().left + track.clientWidth * 0.5;
     let best = 0;
     let bestDist = Infinity;
     cards.forEach((card, index) => {
@@ -484,7 +484,17 @@
     });
   });
 
-  window.addEventListener("resize", layoutPin);
+  document.querySelectorAll("[data-track]").forEach((track) => {
+    track.addEventListener("scroll", () => {
+      if (!wide()) markHot(track);
+    }, { passive: true });
+    if (!wide()) markHot(track);
+  });
+
+  window.addEventListener("resize", () => {
+    layoutPin();
+    if (!wide()) document.querySelectorAll("[data-track]").forEach(markHot);
+  });
   window.addEventListener("load", layoutPin);
   document.querySelectorAll("[data-track] img").forEach((img) => img.addEventListener("load", layoutPin));
   layoutPin();
