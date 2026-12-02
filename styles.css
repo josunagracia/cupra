@@ -266,7 +266,7 @@ h2 em {
 }
 @keyframes rise { to { transform: translateY(0); } }
 
-.hero { height: 460vh; background: #100e0c; }
+.hero { height: 300vh; background: #100e0c; }
 .hero-sticky {
   position: sticky;
   top: 0;
@@ -486,6 +486,10 @@ h2 em {
   transition: filter 0.55s ease, transform 0.7s cubic-bezier(0.16, 0.84, 0.32, 1);
 }
 .car.hot img { filter: none; transform: scale(1); }
+.car.nose-left img { object-position: 8% center; }
+.car.nose-right img { object-position: 92% center; }
+.car.half img { object-position: right center; transform: scale(1.45); transform-origin: right center; }
+.car.half.hot img { transform: scale(1.45); }
 .car-meta {
   position: absolute;
   left: 0;
@@ -1125,17 +1129,34 @@ h2 em {
   .chrome-chapter span:last-child { display: none; }
   .menu-btn { margin-left: 0; }
   .pillars { grid-template-columns: 1fr; padding: 14vh 6vw; }
-  .machine { height: 220vh; }
+  .machine { height: 180vh; }
   .machine-sticky {
-    grid-template-columns: 1fr;
-    padding: 14vh 6vw 8vh;
-    align-content: center;
-    gap: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100svh;
+    padding: calc(var(--header) + 12px) 6vw 12px;
+    gap: 8px;
+    overflow: hidden;
   }
-  .machine-stage { margin: 0 auto; width: min(100%, 420px); }
+  .machine h2 { font-size: clamp(36px, 10vw, 52px); }
+  .machine-lede { margin-top: 8px; font-size: 14px; }
+  .specs { margin-top: 8px; }
+  .specs li { padding: 6px 0; }
+  .specs b { font-size: 22px; }
+  .machine-stage {
+    width: auto;
+    height: auto;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 32vh;
+    aspect-ratio: 1;
+    margin: 4px auto 0;
+  }
+  .blueprint-meta { bottom: 2px; }
   .pillars { padding-left: 6vw; }
   .menu-btn { display: block; }
-  .hero { height: 340vh; }
+  .hero { height: 240vh; }
   .hero-sticky { position: sticky; height: 100svh; min-height: 100svh; }
   .hero-copy { left: 6vw; right: 6vw; bottom: 8vh; }
   .hero h1 { font-size: clamp(68px, 20vw, 108px); }
@@ -1143,7 +1164,7 @@ h2 em {
   .manifesto-sec { height: auto; }
   .stage { height: 240vh; }
   .suits { height: 250vh; }
-  .manifesto-sticky, .h-sticky { position: relative; height: auto; min-height: 0; }
+  .manifesto-sticky { position: relative; height: auto; min-height: 0; }
   .stage-sticky, .suits-sticky {
     position: sticky;
     height: 100svh;
@@ -1153,35 +1174,17 @@ h2 em {
   .manifesto { max-width: none; font-size: clamp(40px, 11vw, 64px); }
   .manifesto span { color: var(--paper); }
   .manifesto span.accent { color: var(--cupra); }
-  .h-sticky { position: relative; height: auto; min-height: 100svh; overflow: hidden; }
+  .h-sticky { height: 100svh; min-height: 100svh; }
   .h-sticky::before { display: none; }
-  .h-head { flex-direction: column; align-items: flex-start; padding: calc(var(--header) + 28px) 6vw 12px; }
-  .h-head h2 { font-size: clamp(48px, 14vw, 72px); }
+  .h-head { flex-direction: column; align-items: flex-start; padding: 0 6vw 10px; }
+  .h-head h2 { font-size: clamp(44px, 12vw, 68px); }
   .hint { display: block; max-width: none; }
   .h-track {
-    flex-direction: row;
-    align-items: stretch;
-    height: min(58vh, 460px);
-    min-height: 240px;
-    gap: 12px;
-    padding: 0 6vw 6vh;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 11vw;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;
-    scrollbar-width: none;
-    transform: none !important;
+    height: min(50vh, 380px);
+    gap: 10px;
+    padding: 0 6vw;
   }
-  .h-track::-webkit-scrollbar { display: none; }
-  .car {
-    flex: 0 0 78%;
-    height: 100%;
-    min-height: 0;
-    scroll-snap-align: center;
-  }
+  .car { flex-basis: 74vw; }
   .pinzas { height: 260vh; }
   .pinzas-visual { padding: 10vh 6vw 42vh; }
   .pinzas-spin { width: min(88vw, 420px); max-height: 46vh; }
@@ -1212,13 +1215,26 @@ h2 em {
   }
   .stage-sticky { display: block; }
   .stage-visual, .suits-visual { position: absolute; inset: 0; height: 100%; }
+  .stage-visual img, .stage-visual img.on {
+    top: 7vh;
+    left: 4%;
+    right: auto;
+    bottom: auto;
+    width: 92%;
+    height: 54%;
+    object-fit: contain;
+    object-position: center center;
+    transform: none;
+  }
   .stage-copy, .suits-copy {
     position: absolute;
     left: 6vw;
     right: 6vw;
-    bottom: 9vh;
+    bottom: 8vh;
     padding: 0;
   }
+  .stage-copy h2 { font-size: clamp(36px, 10vw, 52px); }
+  .stage-kicker { font-size: clamp(40px, 12vw, 64px); margin-top: 8px; }
   .stage-count { top: calc(var(--header) + 8px); bottom: auto; }
   .finish { height: 220vh; }
   .finish-bg img, .finish-bg canvas { left: 8%; }

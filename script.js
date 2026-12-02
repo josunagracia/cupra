@@ -50,7 +50,7 @@
   const finishCanvas = document.getElementById("finishCanvas");
   const finishShade = document.getElementById("finishShade");
   const finishCopy = document.querySelector(".finish-copy");
-  const FRAME_COUNT = 95;
+  const FRAME_COUNT = 56;
   const FINISH_COUNT = 71;
 
   const wheels = [
@@ -265,7 +265,7 @@
     pins.forEach((pin) => {
       const track = pin.querySelector("[data-track]");
       if (!track) return;
-      if (!wide() || reduce) {
+      if (reduce) {
         pin.style.height = "auto";
         track.style.transform = "none";
         return;
@@ -277,7 +277,7 @@
 
   function markHot(track) {
     const cards = [...track.children];
-    const center = wide() ? window.innerWidth * 0.55 : track.getBoundingClientRect().left + track.clientWidth * 0.5;
+    const center = window.innerWidth * 0.55;
     let best = 0;
     let bestDist = Infinity;
     cards.forEach((card, index) => {
@@ -343,8 +343,9 @@
       if (manRect.bottom < window.innerHeight * 0.3) lit = words.length;
       words.forEach((word, index) => word.classList.toggle("on", index <= lit));
 
+    }
+    if (!reduce) {
       pins.forEach((pin) => {
-        if (!wide()) return;
         const track = pin.querySelector("[data-track]");
         if (!track) return;
         const pinRect = pin.getBoundingClientRect();
@@ -484,17 +485,7 @@
     });
   });
 
-  document.querySelectorAll("[data-track]").forEach((track) => {
-    track.addEventListener("scroll", () => {
-      if (!wide()) markHot(track);
-    }, { passive: true });
-    if (!wide()) markHot(track);
-  });
-
-  window.addEventListener("resize", () => {
-    layoutPin();
-    if (!wide()) document.querySelectorAll("[data-track]").forEach(markHot);
-  });
+  window.addEventListener("resize", layoutPin);
   window.addEventListener("load", layoutPin);
   document.querySelectorAll("[data-track] img").forEach((img) => img.addEventListener("load", layoutPin));
   layoutPin();
