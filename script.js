@@ -1,0 +1,414 @@
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const wide = () => window.matchMedia("(min-width: 861px)").matches;
+
+  const intro = document.getElementById("intro");
+  const progress = document.getElementById("progress");
+  const pct = document.getElementById("pct");
+  const railNum = document.getElementById("railNum");
+  const railLabel = document.getElementById("railLabel");
+  const chromeNum = document.getElementById("chromeNum");
+  const chromeLabel = document.getElementById("chromeLabel");
+  const speedVal = document.getElementById("speedVal");
+  const speedBar = document.getElementById("speedBar");
+  const hero = document.querySelector(".hero");
+  const heroPoster = document.getElementById("heroPoster");
+  const heroCanvas = document.getElementById("heroCanvas");
+  const heroShade = document.getElementById("heroShade");
+  const heroCopy = document.querySelector(".hero-copy");
+  const frameNow = document.getElementById("frameNow");
+  const frameEnd = document.getElementById("frameEnd");
+  const manifesto = document.getElementById("manifesto");
+  const words = manifesto ? [...manifesto.querySelectorAll("span")] : [];
+  const hPin = document.getElementById("hPin");
+  const hTrack = document.getElementById("hTrack");
+  const cars = [...document.querySelectorAll(".car")];
+  const chapters = [...document.querySelectorAll("[data-chapter]")];
+  const navLinks = [...document.querySelectorAll(".desk-nav a")];
+  const kinetics = [...document.querySelectorAll("[data-kinetic]")];
+  const cursor = document.getElementById("cursor");
+  const menuBtn = document.getElementById("menuBtn");
+  const mobileNav = document.getElementById("mobileNav");
+  const wheelSection = document.getElementById("llantas");
+  const wheelImgs = [...document.querySelectorAll("#wheelVisual img")];
+  const wheelName = document.getElementById("wheelName");
+  const wheelSpec = document.getElementById("wheelSpec");
+  const wheelIndex = document.getElementById("wheelIndex");
+  const lapPath = document.getElementById("lapPath");
+  const lapMarker = document.getElementById("lapMarker");
+  const circuit = document.getElementById("circuito");
+  const sectors = [...document.querySelectorAll(".sector")];
+  const pins = [...document.querySelectorAll("[data-pin]")];
+  const FRAME_COUNT = 95;
+
+  const wheels = [
+    ["Negra", "Cinco radios. Calle y circuito."],
+    ["Bronce", "Forjada. Acabado motorsport."],
+    ["Grafito", "Perfil hondo. Luz de garaje."]
+  ];
+  let lapLength = 0;
+  const heroFrames = new Array(FRAME_COUNT);
+  const heroCtx = heroCanvas ? heroCanvas.getContext("2d", { alpha: false }) : null;
+  let heroDrawnImg = null;
+  let heroWanted = 0;
+
+  function splitChars(root) {
+    root.querySelectorAll("[data-split]").forEach((el) => {
+      if (el.dataset.ready) return;
+      const text = el.textContent;
+      el.setAttribute("aria-label", text.trim());
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      text.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(" "));
+          return;
+        }
+        const word = document.createElement("span");
+        word.className = "word";
+        word.setAttribute("aria-hidden", "true");
+        for (const ch of part) {
+          const span = document.createElement("span");
+          span.className = "ch";
+          span.style.setProperty("--i", String(i++));
+          span.textContent = ch;
+          word.appendChild(span);
+        }
+        frag.appendChild(word);
+      });
+      el.textContent = "";
+      el.appendChild(frag);
+      el.dataset.ready = "1";
+    });
+  }
+
+  splitChars(document);
+
+  function frameSrc(index) {
+    return "hero_frames/frame_" + String(index + 1).padStart(4, "0") + ".jpg";
+  }
+
+  function nearestFrame(index) {
+    const direct = heroFrames[index];
+    if (direct && direct.complete && direct.naturalWidth) return direct;
+    for (let step = 1; step < FRAME_COUNT; step++) {
+      const before = heroFrames[index - step];
+      if (before && before.complete && before.naturalWidth) return before;
+      const after = heroFrames[index + step];
+      if (after && after.complete && after.naturalWidth) return after;
+    }
+    return null;
+  }
+
+  function drawHeroFrame(index) {
+    if (!heroCanvas || !heroCtx) return;
+    const img = nearestFrame(index);
+    if (!img) return;
+    const rect = heroCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (heroCanvas.width !== w || heroCanvas.height !== h) {
+      heroCanvas.width = w;
+      heroCanvas.height = h;
+      heroDrawnImg = null;
+    }
+    if (img === heroDrawnImg && w > 2) return;
+    const ir = img.naturalWidth / img.naturalHeight;
+    const cr = w / h;
+    let dw;
+    let dh;
+    let dx;
+    let dy;
+    if (ir > cr) {
+      dh = h;
+      dw = h * ir;
+      dx = (w - dw) / 2;
+      dy = 0;
+    } else {
+      dw = w;
+      dh = w / ir;
+      dx = 0;
+      dy = (h - dh) * 0.42;
+    }
+    heroCtx.drawImage(img, dx, dy, dw, dh);
+    heroDrawnImg = img;
+  }
+
+  function preloadFrames() {
+    if (reduce || !heroCanvas) return;
+    let next = 0;
+    let inflight = 0;
+    const limit = 5;
+    function pump() {
+      while (next < FRAME_COUNT && inflight < limit) {
+        const index = next++;
+        const img = new Image();
+        img.decoding = "async";
+        heroFrames[index] = img;
+        inflight += 1;
+        img.onload = img.onerror = () => {
+          inflight -= 1;
+          if (index === heroWanted || !heroDrawnImg) drawHeroFrame(heroWanted);
+          pump();
+        };
+        img.src = frameSrc(index);
+      }
+    }
+    pump();
+  }
+
+  function playHeroType() {
+    document.querySelectorAll(".hero [data-split]").forEach((el) => el.classList.add("play"));
+  }
+
+  if (reduce) {
+    intro.remove();
+    document.querySelectorAll("[data-split]").forEach((el) => el.classList.add("play"));
+  } else {
+    document.body.classList.add("locked");
+    const introWord = intro.querySelector("[data-split]");
+    if (introWord) introWord.classList.add("play");
+    window.setTimeout(() => {
+      intro.classList.add("go");
+      intro.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("locked");
+      playHeroType();
+      window.setTimeout(() => intro.remove(), 900);
+    }, 1500);
+  }
+
+  const splitObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("play");
+      splitObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll("[data-split]").forEach((el) => {
+    if (el.closest(".hero") || el.closest(".intro")) return;
+    splitObserver.observe(el);
+  });
+
+  if (fine && !reduce) document.body.classList.add("has-cursor");
+
+  let skew = 0;
+  let lastY = window.scrollY;
+  let velocity = 0;
+  let cursorX = window.innerWidth / 2;
+  let cursorY = window.innerHeight / 2;
+  let cursorTX = cursorX;
+  let cursorTY = cursorY;
+  let wheelAt = -1;
+
+  window.addEventListener("pointermove", (event) => {
+    cursorTX = event.clientX;
+    cursorTY = event.clientY;
+  });
+
+  document.addEventListener("pointerover", (event) => {
+    cursor.classList.toggle("hot", Boolean(event.target.closest("a, button, .car")));
+  });
+
+  function layoutPin() {
+    pins.forEach((pin) => {
+      const track = pin.querySelector("[data-track]");
+      if (!track) return;
+      const nativeRow = !wide() && pin.closest(".pinzas-scroll");
+      if (!wide() || reduce || nativeRow) {
+        pin.style.height = "auto";
+        track.style.transform = "none";
+        return;
+      }
+      const distance = Math.max(0, track.scrollWidth - window.innerWidth);
+      pin.style.height = window.innerHeight + distance + "px";
+    });
+  }
+
+  function markHot(track) {
+    const cards = [...track.children];
+    const center = window.innerWidth * 0.55;
+    let best = 0;
+    let bestDist = Infinity;
+    cards.forEach((card, index) => {
+      const rect = card.getBoundingClientRect();
+      const dist = Math.abs(rect.left + rect.width * 0.5 - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = index;
+      }
+    });
+    cards.forEach((card, index) => card.classList.toggle("hot", index === best));
+  }
+
+  function showPanel(imgs, index, labelEls, data) {
+    imgs.forEach((img, i) => img.classList.toggle("on", i === index));
+    if (!labelEls) return;
+    labelEls.name.textContent = data[0];
+    labelEls.spec.textContent = data[1];
+    labelEls.index.textContent = String(index + 1).padStart(2, "0");
+  }
+
+  function paintScroll() {
+    const y = window.scrollY;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const p = Math.min(1, Math.max(0, y / max));
+    progress.style.width = (p * 100).toFixed(2) + "%";
+    if (pct) pct.textContent = String(Math.round(p * 100)).padStart(3, "0");
+
+    const delta = y - lastY;
+    lastY = y;
+    const instant = Math.min(360, Math.abs(delta) * 16);
+    velocity += (instant - velocity) * 0.14;
+    if (speedVal) speedVal.textContent = String(Math.round(velocity)).padStart(3, "0");
+    if (speedBar) speedBar.style.transform = "scaleX(" + Math.min(1, velocity / 280).toFixed(3) + ")";
+    if (!reduce) {
+      const target = Math.max(-7, Math.min(7, delta * 0.08));
+      skew += (target - skew) * 0.12;
+      kinetics.forEach((el) => {
+        el.style.transform = "skewY(" + skew.toFixed(2) + "deg)";
+      });
+    }
+
+    const heroRect = hero.getBoundingClientRect();
+    const heroTravel = Math.max(1, hero.offsetHeight - window.innerHeight);
+    const heroP = Math.min(1, Math.max(0, -heroRect.top / heroTravel));
+    if (!reduce && heroRect.bottom > -40 && heroRect.top < window.innerHeight + 40) {
+      heroWanted = Math.min(FRAME_COUNT - 1, Math.round(heroP * (FRAME_COUNT - 1)));
+      drawHeroFrame(heroWanted);
+      if (frameNow) frameNow.textContent = String(heroWanted + 1).padStart(3, "0");
+      if (frameEnd) frameEnd.textContent = String(FRAME_COUNT).padStart(3, "0");
+      const copyFade = Math.max(0, 1 - Math.max(0, heroP - 0.08) / 0.22);
+      if (heroCopy) heroCopy.style.opacity = copyFade.toFixed(3);
+      if (heroShade) heroShade.style.opacity = Math.max(0.28, 1 - heroP * 0.7).toFixed(3);
+    }
+
+    if (wide() && !reduce && words.length) {
+      const man = manifesto.closest("section");
+      const manRect = man.getBoundingClientRect();
+      const manMax = Math.max(1, man.offsetHeight - window.innerHeight);
+      const manP = Math.min(1, Math.max(0, -manRect.top / manMax));
+      let lit = -1;
+      if (manRect.top < window.innerHeight * 0.85 && manRect.bottom > 0) lit = Math.round(manP * (words.length - 1));
+      if (manRect.bottom < window.innerHeight * 0.3) lit = words.length;
+      words.forEach((word, index) => word.classList.toggle("on", index <= lit));
+
+      pins.forEach((pin) => {
+        if (!wide()) return;
+        const track = pin.querySelector("[data-track]");
+        if (!track) return;
+        const pinRect = pin.getBoundingClientRect();
+        const travel = Math.max(1, pin.offsetHeight - window.innerHeight);
+        const pinP = Math.min(1, Math.max(0, -pinRect.top / travel));
+        const shift = Math.max(0, track.scrollWidth - window.innerWidth);
+        track.style.transform = "translate3d(" + (-shift * pinP).toFixed(1) + "px,0,0)";
+        markHot(track);
+      });
+    }
+
+    if (!reduce && circuit && lapPath) {
+      if (!lapLength) lapLength = lapPath.getTotalLength();
+      const rect = circuit.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        const travel = Math.max(1, circuit.offsetHeight - window.innerHeight);
+        const lapP = Math.min(1, Math.max(0, -rect.top / travel));
+        lapPath.style.strokeDasharray = String(lapLength);
+        lapPath.style.strokeDashoffset = String(lapLength * (1 - lapP));
+        const point = lapPath.getPointAtLength(lapLength * lapP);
+        if (lapMarker) lapMarker.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+        const sector = Math.min(sectors.length - 1, Math.floor(lapP * sectors.length));
+        sectors.forEach((item, index) => item.classList.toggle("on", index <= sector));
+      }
+    }
+
+    if (!reduce) {
+      paintStage(wheelSection, wheelImgs, wheels, wheelAt, (next) => { wheelAt = next; }, {
+        name: wheelName,
+        spec: wheelSpec,
+        index: wheelIndex
+      });
+    }
+
+    let current = chapters[0];
+    chapters.forEach((chapter) => {
+      if (chapter.getBoundingClientRect().top < window.innerHeight * 0.46) current = chapter;
+    });
+    if (current) {
+      if (railNum) railNum.textContent = current.dataset.chapter;
+      if (railLabel) railLabel.textContent = current.dataset.label;
+      if (chromeNum) chromeNum.textContent = current.dataset.chapter;
+      if (chromeLabel) chromeLabel.textContent = current.dataset.label;
+      navLinks.forEach((link) => {
+        link.classList.toggle("is-on", link.getAttribute("href") === "#" + current.id);
+      });
+    }
+
+  }
+
+  function paintStage(section, imgs, data, current, setCurrent, labels, tone) {
+    if (!section) return null;
+    const rect = section.getBoundingClientRect();
+    const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return null;
+    const sp = Math.min(0.999, Math.max(0, -rect.top / travel));
+    const index = Math.min(data.length - 1, Math.floor(sp * data.length));
+    if (index !== current) {
+      const row = tone ? [data[index][1], data[index][2]] : data[index];
+      showPanel(imgs, index, labels, row);
+      setCurrent(index);
+    }
+    return index;
+  }
+
+  function loop() {
+    paintScroll();
+    if (document.body.classList.contains("has-cursor")) {
+      const dx = cursorTX - cursorX;
+      const dy = cursorTY - cursorY;
+      cursorX += dx * 0.34;
+      cursorY += dy * 0.34;
+      const ox = Math.max(-12, Math.min(12, dx * 0.42));
+      const oy = Math.max(-12, Math.min(12, dy * 0.42));
+      const rot = Math.max(-14, Math.min(14, dx * 0.55));
+      cursor.style.transform = "translate(" + (cursorX + ox).toFixed(1) + "px, " + (cursorY + oy).toFixed(1) + "px) translate(-50%, -50%) rotate(" + rot.toFixed(1) + "deg)";
+    }
+    requestAnimationFrame(loop);
+  }
+
+  preloadFrames();
+
+  menuBtn.addEventListener("click", () => {
+    const open = document.body.classList.toggle("nav-open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  mobileNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      document.body.classList.remove("nav-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.querySelectorAll("a[href^='#']").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const id = link.getAttribute("href").slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  window.addEventListener("resize", layoutPin);
+  window.addEventListener("load", layoutPin);
+  document.querySelectorAll("[data-track] img").forEach((img) => img.addEventListener("load", layoutPin));
+  const pinzaTrack = document.querySelector(".pinzas-scroll [data-track]");
+  if (pinzaTrack) {
+    pinzaTrack.addEventListener("scroll", () => {
+      if (!wide()) markHot(pinzaTrack);
+    }, { passive: true });
+  }
+  layoutPin();
+  requestAnimationFrame(loop);
+})();

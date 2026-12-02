@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VBR — Llantas, discos y pinzas</title>
+  <meta name="description" content="VBR. Llantas, discos y pinzas de freno. Hecho para la curva.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2307080a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Impact,sans-serif' font-size='26' fill='%23ff5a1f'%3EVBR%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="hero_frames/frame_0001.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip" href="#inicio">Ir al contenido</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><img src="cursor-disco.png" alt=""></div>
+
+  <div class="intro" id="intro">
+    <p class="intro-kicker">Llantas · Discos · Pinzas</p>
+    <p class="intro-word" data-split>VBR</p>
+    <i class="intro-bar"></i>
+  </div>
+
+  <header class="top" id="top">
+    <a class="brand" href="#inicio" aria-label="VBR, inicio">
+      <i class="ticks" aria-hidden="true"><b></b><b></b><b></b></i>
+      <span>VBR</span>
+      <small>Motorsport</small>
+    </a>
+    <nav class="desk-nav" aria-label="Secciones">
+      <a href="#llantas">Llantas</a>
+      <a href="#circuito">Circuito</a>
+      <a href="#pinzas">Pinzas</a>
+    </nav>
+    <div class="chrome-chapter">
+      <span class="red" id="chromeNum">01</span>
+      <span class="dim">/ 08</span>
+      <span id="chromeLabel">Inicio</span>
+    </div>
+    <div class="chrome-speed" aria-hidden="true">
+      <span class="dim">Velocidad de scroll</span>
+      <div><span id="speedVal">000</span><small>km/h</small></div>
+      <span class="speed-bar"><span id="speedBar"></span></span>
+    </div>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav">
+      <span></span><span></span>
+      <span class="sr">Menú</span>
+    </button>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="#inicio">Inicio</a>
+    <a href="#llantas">Llantas</a>
+    <a href="#circuito">Circuito</a>
+    <a href="#pinzas">Pinzas</a>
+    <a href="#conjunto">Conjunto</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+
+  <aside class="rail" aria-hidden="true">
+    <span id="railNum">01</span>
+    <em id="railLabel">Inicio</em>
+  </aside>
+
+  <main>
+    <section class="hero" id="inicio" data-chapter="01" data-label="Inicio">
+      <div class="hero-sticky">
+        <div class="hero-bg" id="heroBg">
+          <img id="heroPoster" src="hero_frames/frame_0001.jpg" alt="Cupra deportivo con llantas y pinzas VBR en un garaje industrial">
+          <canvas id="heroCanvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="hero-shade" id="heroShade"></div>
+        <div class="hero-copy" data-kinetic>
+          <p class="eyebrow"><i></i> Llantas · discos · pinzas</p>
+          <h1>
+            <span class="line" data-split>Hecho</span>
+            <span class="line" data-split>para la</span>
+            <span class="line accent" data-split>curva.</span>
+          </h1>
+          <p class="lede">El contacto con el asfalto no se negocia. Se monta.</p>
+        </div>
+        <p class="scroll-hint">Desliza <i></i></p>
+        <p class="recorrido">Recorrido <strong id="pct">000</strong>%</p>
+        <p class="frame-count"><span id="frameNow">001</span><i></i><span id="frameEnd">095</span></p>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Llantas</span><span>Discos ranurados</span><span>Pinzas monoblock</span><span>VBR</span><span>Agarre</span><span>Freno</span><span>Curva</span>
+        <span>Llantas</span><span>Discos ranurados</span><span>Pinzas monoblock</span><span>VBR</span><span>Agarre</span><span>Freno</span><span>Curva</span>
+      </div>
+    </div>
+
+    <section class="manifesto-sec" id="manifiesto" data-chapter="02" data-label="Manifiesto">
+      <div class="manifesto-sticky">
+        <p class="eyebrow light"><i></i> 02 — Manifiesto</p>
+        <p class="manifesto" id="manifesto">
+          <span>VBR</span> <span>fabrica</span> <span class="accent">el</span> <span class="accent">contacto.</span>
+          <span>La</span> <span>llanta</span> <span class="accent">agarra,</span>
+          <span>el</span> <span>disco</span> <span class="accent">aguanta</span>
+          <span>y</span> <span>la</span> <span>pinza</span> <span class="accent">decide</span>
+          <span>cuándo</span> <span>parar.</span>
+          <span>El</span> <span>control</span> <span>no</span> <span>se</span> <span>explica.</span>
+          <span class="accent">Se</span> <span class="accent">siente.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="pillars" aria-label="Tres piezas">
+      <blockquote>
+        <p>El control no se explica. <em>Se siente.</em></p>
+        <cite>VBR · llanta, disco y pinza</cite>
+      </blockquote>
+      <ol>
+        <li>
+          <span>01</span>
+          <h3>La llanta</h3>
+          <p>Agarra el asfalto y deja el carácter del coche a la vista.</p>
+        </li>
+        <li>
+          <span>02</span>
+          <h3>El disco</h3>
+          <p>Ranurado y perforado. Aguanta la frenada y evacua el calor.</p>
+        </li>
+        <li>
+          <span>03</span>
+          <h3>La pinza</h3>
+          <p>Monoblock. El mismo punto de mordida, en rojo, azul o ámbar.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="street" id="calle" data-chapter="03" data-label="Calle">
+      <div class="h-pin" id="hPin" data-pin>
+        <div class="h-sticky">
+          <header class="h-head">
+            <p class="eyebrow"><i></i> 03 — Calle</p>
+            <h2>
+              <span class="line" data-split>Donde se ve</span>
+              <span class="line serif">el trabajo.</span>
+            </h2>
+            <p class="hint">Desliza. El coche del centro recupera el color.</p>
+          </header>
+          <div class="h-track" id="hTrack" data-track>
+            <article class="car">
+              <img src="SEAT León Cupra con llantas VBR.png" alt="SEAT León Cupra con llantas VBR">
+              <div class="car-meta">
+                <span>01</span>
+                <h3>León Cupra</h3>
+                <p>Llanta a la vista. La pinza, también.</p>
+              </div>
+            </article>
+            <article class="car">
+              <img src="golf-gti-neon.png" alt="Golf GTI blanco con llantas negras y pinzas rojas VBR">
+              <div class="car-meta">
+                <span>02</span>
+                <h3>Golf GTI</h3>
+                <p>Negro, rojo y el neón del garaje.</p>
+              </div>
+            </article>
+            <article class="car">
+              <img src="bmw-m2-neon.png" alt="BMW M2 azul con pinza de freno VBR">
+              <div class="car-meta">
+                <span>03</span>
+                <h3>M2</h3>
+                <p>Pinza roja bajo la luz azul.</p>
+              </div>
+            </article>
+            <article class="car">
+              <img src="seat-fr-neon.png" alt="SEAT León FR azul de frente, con neón">
+              <div class="car-meta">
+                <span>04</span>
+                <h3>León FR</h3>
+                <p>Otra carrocería. El mismo criterio.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="llantas" data-chapter="04" data-label="Llantas">
+      <div class="stage-sticky">
+        <div class="stage-copy">
+          <p class="eyebrow"><i></i> 04 — Llantas</p>
+          <h2>El carácter<br>empieza <em>aquí.</em></h2>
+          <p class="stage-kicker" id="wheelName">Negra</p>
+          <p class="stage-spec" id="wheelSpec">Cinco radios. Calle y circuito.</p>
+        </div>
+        <div class="stage-visual" id="wheelVisual">
+          <img class="on" src="Llanta negra de alto rendimiento.png" alt="Llanta negra VBR de cinco radios">
+          <img src="Llanta de bronce VBR Motorsport.png" alt="Llanta forjada bronce VBR Motorsport">
+          <img src="llanta-naranja.png" alt="Llanta grafito VBR con luz naranja de garaje">
+        </div>
+        <p class="stage-count"><b id="wheelIndex">01</b> / 03</p>
+      </div>
+    </section>
+
+    <section class="circuit" id="circuito" data-chapter="05" data-label="Circuito">
+      <div class="circuit-sticky">
+        <div class="circuit-speed" aria-hidden="true"></div>
+        <div class="circuit-copy">
+          <p class="eyebrow"><i></i> 05 — Circuito</p>
+          <h2>En la<br><em>trazada.</em></h2>
+          <p class="circuit-lede">La pinza trabaja donde la curva aprieta. El mismo contacto, sector a sector.</p>
+        </div>
+        <div class="circuit-map">
+          <svg viewBox="0 0 800 460" role="img" aria-label="Trazado de circuito que se recorre con el scroll">
+            <path class="lap-ghost" d="M120 310 C120 310 96 176 188 118 C276 62 332 156 418 132 C512 106 528 58 612 84 C712 114 748 196 706 268 C664 340 552 292 492 328 C424 368 352 408 252 372 C156 338 120 368 120 310 Z"></path>
+            <path id="lapPath" d="M120 310 C120 310 96 176 188 118 C276 62 332 156 418 132 C512 106 528 58 612 84 C712 114 748 196 706 268 C664 340 552 292 492 328 C424 368 352 408 252 372 C156 338 120 368 120 310 Z"></path>
+            <g id="lapMarker">
+              <circle r="16" class="lap-halo"></circle>
+              <circle r="7" class="lap-dot"></circle>
+            </g>
+          </svg>
+        </div>
+        <ol class="sectors">
+          <li class="sector on"><span>S1</span> Entrada</li>
+          <li class="sector"><span>S2</span> Horquilla</li>
+          <li class="sector"><span>S3</span> Recta</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="street pinzas-scroll" id="pinzas" data-chapter="06" data-label="Pinzas">
+      <div class="h-pin" data-pin>
+        <div class="h-sticky">
+          <header class="h-head">
+            <p class="eyebrow"><i></i> 06 — Pinzas</p>
+            <h2>
+              <span class="line" data-split>Tres colores.</span>
+              <span class="line serif">Una mordida.</span>
+            </h2>
+            <p class="hint">Desliza. El texto entra con la pinza.</p>
+          </header>
+          <div class="h-track" data-track>
+            <article class="caliper hot" data-tone="red">
+              <img src="freno-rojo.png" alt="Pinza roja VBR y disco perforado">
+              <div class="caliper-copy">
+                <span>01</span>
+                <h3>Roja</h3>
+                <p>Monoblock. El disco evacua y la pinza muerde siempre en el mismo punto.</p>
+              </div>
+            </article>
+            <article class="caliper" data-tone="blue">
+              <img src="freno-azul.png" alt="Pinza azul VBR y disco perforado">
+              <div class="caliper-copy">
+                <span>02</span>
+                <h3>Azul</h3>
+                <p>La misma arquitectura, otra firma. Se reconoce desde la grada.</p>
+              </div>
+            </article>
+            <article class="caliper" data-tone="amber">
+              <img src="freno-amarillo.png" alt="Pinza ámbar VBR y disco perforado">
+              <div class="caliper-copy">
+                <span>03</span>
+                <h3>Ámbar</h3>
+                <p>Temperatura a la vista. Cambia el color. El trabajo, no.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee ghost reverse" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Luces fuera</span><span>A la trazada</span><span>VBR</span><span>Contacto</span><span>Curva</span>
+        <span>Luces fuera</span><span>A la trazada</span><span>VBR</span><span>Contacto</span><span>Curva</span>
+      </div>
+    </div>
+
+    <section class="machine" id="conjunto" data-chapter="07" data-label="Conjunto">
+      <div class="machine-copy">
+        <p class="eyebrow"><i></i> 07 — Conjunto</p>
+        <h2>Tres piezas.<br><em>Un solo contacto.</em></h2>
+        <p class="machine-lede">La llanta apoya, el disco aguanta y la pinza cierra. El conjunto se lee de fuera hacia dentro.</p>
+        <ul class="specs">
+          <li><span>01</span><b>Llanta</b><em>Cinco radios · calle y circuito</em></li>
+          <li><span>02</span><b>Disco</b><em>Ranurado y perforado</em></li>
+          <li><span>03</span><b>Pinza</b><em>Monoblock · rojo, azul, ámbar</em></li>
+        </ul>
+      </div>
+      <div class="machine-stage" aria-hidden="true">
+        <i class="ring ring-a"></i>
+        <i class="ring ring-b"></i>
+        <i class="ring ring-c"></i>
+        <i class="rotor"></i>
+        <i class="hub"></i>
+      </div>
+    </section>
+
+    <section class="contact" id="contacto" data-chapter="08" data-label="Contacto">
+      <div class="contact-inner">
+        <p class="eyebrow"><i></i> 08 — Contacto</p>
+        <h2>Empieza<br><em>la carrera.</em></h2>
+        <p class="contact-kicker">Cuéntanos el coche y el uso. Te responde una persona del equipo.</p>
+        <ul class="contact-list">
+          <li><span>01</span> Llantas de calle y circuito</li>
+          <li><span>02</span> Discos ranurados y perforados</li>
+          <li><span>03</span> Pinzas en rojo, azul y ámbar</li>
+        </ul>
+        <a class="contact-mail" href="mailto:hola@vbrmotorsport.com">hola@vbrmotorsport.com</a>
+        <a class="contact-cta" href="mailto:hola@vbrmotorsport.com">Diseña tu conjunto <b>↗</b></a>
+      </div>
+      <footer class="site-footer">
+        <a href="#inicio">VBR</a>
+        <span>Llantas · discos · pinzas</span>
+        <span>© VBR 2026</span>
+      </footer>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
