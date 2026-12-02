@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="hero_frames/frame_0001.jpg">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -113,7 +113,7 @@
 
     <section class="pillars" aria-label="Tres piezas">
       <blockquote>
-        <p>El control no se explica. <em>Se siente.</em></p>
+        <p>El control no se explica.<br><em>Se siente.</em></p>
         <cite>VBR · llanta, disco y pinza</cite>
       </blockquote>
       <ol>
@@ -142,7 +142,7 @@
             <p class="eyebrow"><i></i> 03 — Calle</p>
             <h2>
               <span class="line" data-split>Donde se ve</span>
-              <span class="line serif">el trabajo.</span>
+              <span class="line accent" data-split>el trabajo.</span>
             </h2>
             <p class="hint">Desliza. El coche del centro recupera el color.</p>
           </header>
@@ -188,7 +188,7 @@
       <div class="stage-sticky">
         <div class="stage-copy">
           <p class="eyebrow"><i></i> 04 — Llantas</p>
-          <h2>El carácter<br>empieza <em>aquí.</em></h2>
+          <h2>El carácter<br>empieza <em class="accent">aquí.</em></h2>
           <p class="stage-kicker" id="wheelName">Negra</p>
           <p class="stage-spec" id="wheelSpec">Cinco radios. Calle y circuito.</p>
         </div>
@@ -206,7 +206,7 @@
         <div class="circuit-speed" aria-hidden="true"></div>
         <div class="circuit-copy">
           <p class="eyebrow"><i></i> 05 — Circuito</p>
-          <h2>En la<br><em>trazada.</em></h2>
+          <h2>En la<br><em class="accent">trazada.</em></h2>
           <p class="circuit-lede">La pinza trabaja donde la curva aprieta. El mismo contacto, sector a sector.</p>
         </div>
         <div class="circuit-map">
@@ -227,43 +227,26 @@
       </div>
     </section>
 
-    <section class="street pinzas-scroll" id="pinzas" data-chapter="06" data-label="Pinzas">
-      <div class="h-pin" data-pin>
-        <div class="h-sticky">
-          <header class="h-head">
-            <p class="eyebrow"><i></i> 06 — Pinzas</p>
-            <h2>
-              <span class="line" data-split>Tres colores.</span>
-              <span class="line serif">Una mordida.</span>
-            </h2>
-            <p class="hint">Desliza. El texto entra con la pinza.</p>
-          </header>
-          <div class="h-track" data-track>
-            <article class="caliper hot" data-tone="red">
-              <img src="freno-rojo.png" alt="Pinza roja VBR y disco perforado">
-              <div class="caliper-copy">
-                <span>01</span>
-                <h3>Roja</h3>
-                <p>Monoblock. El disco evacua y la pinza muerde siempre en el mismo punto.</p>
-              </div>
-            </article>
-            <article class="caliper" data-tone="blue">
-              <img src="freno-azul.png" alt="Pinza azul VBR y disco perforado">
-              <div class="caliper-copy">
-                <span>02</span>
-                <h3>Azul</h3>
-                <p>La misma arquitectura, otra firma. Se reconoce desde la grada.</p>
-              </div>
-            </article>
-            <article class="caliper" data-tone="amber">
-              <img src="freno-amarillo.png" alt="Pinza ámbar VBR y disco perforado">
-              <div class="caliper-copy">
-                <span>03</span>
-                <h3>Ámbar</h3>
-                <p>Temperatura a la vista. Cambia el color. El trabajo, no.</p>
-              </div>
-            </article>
+    <section class="pinzas" id="pinzas" data-chapter="06" data-label="Pinzas" data-tone="red">
+      <div class="pinzas-sticky">
+        <div class="pinzas-aura" aria-hidden="true"></div>
+        <div class="pinzas-grid" aria-hidden="true"></div>
+        <div class="pinzas-visual" id="pinzaVisual">
+          <div class="pinzas-spin" id="pinzaSpin">
+            <img class="on" src="pinza-roja.svg" alt="Pinza roja VBR y disco perforado">
+            <img src="pinza-azul.svg" alt="Pinza azul VBR y disco perforado">
+            <img src="pinza-ambar.svg" alt="Pinza ámbar VBR y disco perforado">
           </div>
+        </div>
+        <div class="pinzas-copy">
+          <p class="eyebrow"><i></i> 06 — Pinzas</p>
+          <h2>
+            <span class="line" data-split>Tres colores.</span>
+            <span class="line accent" data-split>Una mordida.</span>
+          </h2>
+          <p class="pinza-name" id="pinzaName">Roja</p>
+          <p class="pinza-spec" id="pinzaSpec">Monoblock. El disco evacua y la pinza muerde siempre en el mismo punto.</p>
+          <p class="pinza-count"><b id="pinzaIndex">01</b> / 03</p>
         </div>
       </div>
     </section>
@@ -276,29 +259,81 @@
     </div>
 
     <section class="machine" id="conjunto" data-chapter="07" data-label="Conjunto">
-      <div class="machine-copy">
-        <p class="eyebrow"><i></i> 07 — Conjunto</p>
-        <h2>Tres piezas.<br><em>Un solo contacto.</em></h2>
-        <p class="machine-lede">La llanta apoya, el disco aguanta y la pinza cierra. El conjunto se lee de fuera hacia dentro.</p>
-        <ul class="specs">
-          <li><span>01</span><b>Llanta</b><em>Cinco radios · calle y circuito</em></li>
-          <li><span>02</span><b>Disco</b><em>Ranurado y perforado</em></li>
-          <li><span>03</span><b>Pinza</b><em>Monoblock · rojo, azul, ámbar</em></li>
-        </ul>
-      </div>
-      <div class="machine-stage" aria-hidden="true">
-        <i class="ring ring-a"></i>
-        <i class="ring ring-b"></i>
-        <i class="ring ring-c"></i>
-        <i class="rotor"></i>
-        <i class="hub"></i>
+      <div class="machine-sticky">
+        <div class="machine-copy">
+          <p class="eyebrow"><i></i> 07 — Conjunto</p>
+          <h2>Tres piezas.<br><em class="accent">Un solo contacto.</em></h2>
+          <p class="machine-lede">La llanta apoya, el disco aguanta y la pinza cierra. El conjunto se lee de fuera hacia dentro.</p>
+          <ul class="specs" id="machineSpecs">
+            <li data-part="llanta"><span>01</span><b>Llanta</b><em>Cinco radios · calle y circuito</em></li>
+            <li data-part="disco"><span>02</span><b>Disco</b><em>Ranurado y perforado</em></li>
+            <li data-part="pinza"><span>03</span><b>Pinza</b><em>Monoblock · rojo, azul, ámbar</em></li>
+          </ul>
+        </div>
+        <div class="machine-stage" id="machineStage" aria-hidden="true">
+          <svg class="blueprint" id="blueprint" viewBox="0 0 520 520" fill="none">
+            <g class="bp-guides" stroke="rgba(244,240,232,0.18)" stroke-width="1">
+              <circle class="draw" data-part="guide" cx="260" cy="260" r="238"/>
+              <circle class="draw" data-part="guide" cx="260" cy="260" r="210"/>
+              <path class="draw" data-part="guide" d="M260 18 V502"/>
+              <path class="draw" data-part="guide" d="M18 260 H502"/>
+            </g>
+            <g class="bp-llanta" stroke="#f4f0e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle class="draw" data-part="llanta" cx="260" cy="260" r="196"/>
+              <circle class="draw" data-part="llanta" cx="260" cy="260" r="172"/>
+              <circle class="draw" data-part="llanta" cx="260" cy="260" r="148"/>
+              <path class="draw" data-part="llanta" d="M260 112 L286 214 L260 232 L234 214 Z"/>
+              <path class="draw" data-part="llanta" d="M380 188 L300 236 L278 214 L322 158 Z"/>
+              <path class="draw" data-part="llanta" d="M380 332 L300 284 L278 306 L322 362 Z"/>
+              <path class="draw" data-part="llanta" d="M260 408 L234 306 L260 288 L286 306 Z"/>
+              <path class="draw" data-part="llanta" d="M140 332 L220 284 L242 306 L198 362 Z"/>
+              <path class="draw" data-part="llanta" d="M140 188 L220 236 L242 214 L198 158 Z"/>
+              <circle class="draw" data-part="llanta" cx="260" cy="260" r="54"/>
+            </g>
+            <g class="bp-disco" stroke="#c9ced6" stroke-width="1.8" stroke-linecap="round">
+              <circle class="draw" data-part="disco" cx="260" cy="260" r="132"/>
+              <circle class="draw" data-part="disco" cx="260" cy="260" r="96"/>
+              <circle class="draw" data-part="disco" cx="260" cy="260" r="72"/>
+              <path class="draw" data-part="disco" d="M292 148 A118 118 0 0 1 372 220"/>
+              <path class="draw" data-part="disco" d="M372 300 A118 118 0 0 1 292 372"/>
+              <path class="draw" data-part="disco" d="M228 372 A118 118 0 0 1 148 300"/>
+              <path class="draw" data-part="disco" d="M148 220 A118 118 0 0 1 228 148"/>
+              <circle class="draw" data-part="disco" cx="310" cy="170" r="5"/>
+              <circle class="draw" data-part="disco" cx="360" cy="230" r="5"/>
+              <circle class="draw" data-part="disco" cx="350" cy="310" r="5"/>
+              <circle class="draw" data-part="disco" cx="290" cy="360" r="5"/>
+              <circle class="draw" data-part="disco" cx="210" cy="350" r="5"/>
+              <circle class="draw" data-part="disco" cx="170" cy="280" r="5"/>
+              <circle class="draw" data-part="disco" cx="180" cy="200" r="5"/>
+              <circle class="draw" data-part="disco" cx="240" cy="160" r="5"/>
+              <circle class="draw" data-part="disco" cx="260" cy="260" r="28"/>
+            </g>
+            <g class="bp-pinza" stroke="#ff5a1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path class="draw" data-part="pinza" d="M402 188 H448 Q458 188 458 198 V322 Q458 332 448 332 H402"/>
+              <path class="draw" data-part="pinza" d="M402 198 H430 V312 H402"/>
+              <path class="draw" data-part="pinza" d="M392 210 H410 V246 H392 Z"/>
+              <path class="draw" data-part="pinza" d="M392 274 H410 V310 H392 Z"/>
+              <circle class="draw" data-part="pinza" cx="401" cy="228" r="7"/>
+              <circle class="draw" data-part="pinza" cx="401" cy="292" r="7"/>
+              <path class="draw" data-part="pinza" d="M436 214 V306"/>
+              <path class="draw" data-part="pinza" d="M444 222 V250 M444 270 V298"/>
+            </g>
+            <g class="bp-labels" fill="rgba(244,240,232,0.55)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+              <text class="bp-label" data-part="llanta" x="48" y="64">LLANTA</text>
+              <text class="bp-label" data-part="disco" x="48" y="84">DISCO</text>
+              <text class="bp-label" data-part="pinza" x="48" y="104">PINZA</text>
+              <path class="draw bp-dim" data-part="guide" d="M48 112 H120" stroke="rgba(244,240,232,0.25)" stroke-width="1"/>
+            </g>
+          </svg>
+          <p class="blueprint-meta"><span id="drawPart">—</span><b id="drawPct">000</b>%</p>
+        </div>
       </div>
     </section>
 
     <section class="contact" id="contacto" data-chapter="08" data-label="Contacto">
       <div class="contact-inner">
         <p class="eyebrow"><i></i> 08 — Contacto</p>
-        <h2>Empieza<br><em>la carrera.</em></h2>
+        <h2>Empieza<br><em class="accent">la carrera.</em></h2>
         <p class="contact-kicker">Cuéntanos el coche y el uso. Te responde una persona del equipo.</p>
         <ul class="contact-list">
           <li><span>01</span> Llantas de calle y circuito</li>

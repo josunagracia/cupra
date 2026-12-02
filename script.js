@@ -35,6 +35,11 @@
   const wheelName = document.getElementById("wheelName");
   const wheelSpec = document.getElementById("wheelSpec");
   const wheelIndex = document.getElementById("wheelIndex");
+  const pinzaSection = document.getElementById("pinzas");
+  const pinzaImgs = [...document.querySelectorAll("#pinzaVisual img")];
+  const pinzaName = document.getElementById("pinzaName");
+  const pinzaSpec = document.getElementById("pinzaSpec");
+  const pinzaIndex = document.getElementById("pinzaIndex");
   const lapPath = document.getElementById("lapPath");
   const lapMarker = document.getElementById("lapMarker");
   const circuit = document.getElementById("circuito");
@@ -46,6 +51,11 @@
     ["Negra", "Cinco radios. Calle y circuito."],
     ["Bronce", "Forjada. Acabado motorsport."],
     ["Grafito", "Perfil hondo. Luz de garaje."]
+  ];
+  const pinzas = [
+    ["red", "Roja", "Monoblock. El disco evacua y la pinza muerde siempre en el mismo punto."],
+    ["blue", "Azul", "La misma arquitectura, otra firma. Se reconoce desde la grada."],
+    ["amber", "Ámbar", "Temperatura a la vista. Cambia el color. El trabajo, no."]
   ];
   let lapLength = 0;
   const heroFrames = new Array(FRAME_COUNT);
@@ -202,6 +212,7 @@
   let cursorTX = cursorX;
   let cursorTY = cursorY;
   let wheelAt = -1;
+  let pinzaAt = -1;
 
   window.addEventListener("pointermove", (event) => {
     cursorTX = event.clientX;
@@ -216,8 +227,7 @@
     pins.forEach((pin) => {
       const track = pin.querySelector("[data-track]");
       if (!track) return;
-      const nativeRow = !wide() && pin.closest(".pinzas-scroll");
-      if (!wide() || reduce || nativeRow) {
+      if (!wide() || reduce) {
         pin.style.height = "auto";
         track.style.transform = "none";
         return;
@@ -329,7 +339,23 @@
         spec: wheelSpec,
         index: wheelIndex
       });
+      paintStage(pinzaSection, pinzaImgs, pinzas, pinzaAt, (next) => { pinzaAt = next; }, {
+        name: pinzaName,
+        spec: pinzaSpec,
+        index: pinzaIndex
+      }, true);
+      if (pinzaSection) {
+        const rect = pinzaSection.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          const travel = Math.max(1, pinzaSection.offsetHeight - window.innerHeight);
+          const sp = Math.min(1, Math.max(0, -rect.top / travel));
+          const spin = (sp * 360) - 18;
+          pinzaSection.style.setProperty("--spin", spin.toFixed(2) + "deg");
+        }
+      }
     }
+
+    if (typeof paintBlueprint === "function") paintBlueprint();
 
     let current = chapters[0];
     chapters.forEach((chapter) => {
@@ -357,6 +383,7 @@
     if (index !== current) {
       const row = tone ? [data[index][1], data[index][2]] : data[index];
       showPanel(imgs, index, labels, row);
+      if (tone) section.dataset.tone = data[index][0];
       setCurrent(index);
     }
     return index;
@@ -403,12 +430,52 @@
   window.addEventListener("resize", layoutPin);
   window.addEventListener("load", layoutPin);
   document.querySelectorAll("[data-track] img").forEach((img) => img.addEventListener("load", layoutPin));
-  const pinzaTrack = document.querySelector(".pinzas-scroll [data-track]");
-  if (pinzaTrack) {
-    pinzaTrack.addEventListener("scroll", () => {
-      if (!wide()) markHot(pinzaTrack);
-    }, { passive: true });
-  }
   layoutPin();
+
+  const machine = document.getElementById("conjunto");
+  const machineStage = document.getElementById("machineStage");
+  const blueprint = document.getElementById("blueprint");
+  const drawPct = document.getElementById("drawPct");
+  const drawPart = document.getElementById("drawPart");
+  const machineSpecs = [...document.querySelectorAll("#machineSpecs li")];
+  const drawPaths = blueprint ? [...blueprint.querySelectorAll(".draw")] : [];
+  const pathMeta = drawPaths.map((path) => {
+    const length = path.getTotalLength ? path.getTotalLength() : 0;
+    if (!reduce && length) {
+      path.style.strokeDasharray = String(length);
+      path.style.strokeDashoffset = String(length);
+    }
+    return { path, length, part: path.dataset.part || "guide" };
+  });
+  const totalDraw = pathMeta.reduce((sum, item) => sum + item.length, 0) || 1;
+
+  function paintBlueprint() {
+    if (!machine || !pathMeta.length) return;
+    const rect = machine.getBoundingClientRect();
+    const travel = Math.max(1, machine.offsetHeight - window.innerHeight);
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    const p = reduce ? 1 : Math.min(1, Math.max(0, -rect.top / travel));
+    let drawn = totalDraw * p;
+    let activePart = "guide";
+    pathMeta.forEach((item) => {
+      if (!item.length) return;
+      const visible = Math.max(0, Math.min(item.length, drawn));
+      item.path.style.strokeDashoffset = String(item.length - visible);
+      if (visible > 0) activePart = item.part;
+      drawn -= item.length;
+    });
+    if (drawPct) drawPct.textContent = String(Math.round(p * 100)).padStart(3, "0");
+    if (drawPart) {
+      drawPart.textContent = activePart === "guide" ? "Guía" : activePart;
+    }
+    if (machineStage) machineStage.dataset.part = activePart;
+    const rank = { guide: 0, llanta: 1, disco: 2, pinza: 3 };
+    const level = rank[activePart] || 0;
+    machineSpecs.forEach((item) => {
+      const part = item.dataset.part;
+      item.classList.toggle("on", rank[part] <= level && level > 0);
+    });
+  }
+
   requestAnimationFrame(loop);
 })();
