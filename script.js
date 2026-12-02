@@ -41,15 +41,22 @@
   const pinzaSpec = document.getElementById("pinzaSpec");
   const pinzaIndex = document.getElementById("pinzaIndex");
   const lapPath = document.getElementById("lapPath");
+  const brandLetters = document.getElementById("brandLetters");
   const lapMarker = document.getElementById("lapMarker");
   const circuit = document.getElementById("circuito");
   const sectors = [...document.querySelectorAll(".sector")];
   const pins = [...document.querySelectorAll("[data-pin]")];
+  const finish = document.querySelector(".finish");
+  const finishCanvas = document.getElementById("finishCanvas");
+  const finishShade = document.getElementById("finishShade");
+  const finishCopy = document.querySelector(".finish-copy");
   const FRAME_COUNT = 95;
+  const FINISH_COUNT = 71;
 
   const wheels = [
-    ["Negra", "Cinco radios. Calle y circuito."],
+    ["Negra", "Diez radios. Calle y circuito."],
     ["Bronce", "Forjada. Acabado motorsport."],
+    ["Plata", "Y-spoke. Firma VBR en el centro."],
     ["Grafito", "Perfil hondo. Luz de garaje."]
   ];
   const pinzas = [
@@ -59,9 +66,13 @@
   ];
   let lapLength = 0;
   const heroFrames = new Array(FRAME_COUNT);
+  const finishFrames = new Array(FINISH_COUNT);
   const heroCtx = heroCanvas ? heroCanvas.getContext("2d", { alpha: false }) : null;
+  const finishCtx = finishCanvas ? finishCanvas.getContext("2d", { alpha: false }) : null;
   let heroDrawnImg = null;
   let heroWanted = 0;
+  let finishDrawnImg = null;
+  let finishWanted = 0;
 
   function splitChars(root) {
     root.querySelectorAll("[data-split]").forEach((el) => {
@@ -100,32 +111,34 @@
     return "hero_frames/frame_" + String(index + 1).padStart(4, "0") + ".jpg";
   }
 
-  function nearestFrame(index) {
-    const direct = heroFrames[index];
+  function finishSrc(index) {
+    return "finish_frames/frame_" + String(index + 1).padStart(4, "0") + ".jpg";
+  }
+
+  function nearestFrom(pool, index, count) {
+    const direct = pool[index];
     if (direct && direct.complete && direct.naturalWidth) return direct;
-    for (let step = 1; step < FRAME_COUNT; step++) {
-      const before = heroFrames[index - step];
+    for (let step = 1; step < count; step++) {
+      const before = pool[index - step];
       if (before && before.complete && before.naturalWidth) return before;
-      const after = heroFrames[index + step];
+      const after = pool[index + step];
       if (after && after.complete && after.naturalWidth) return after;
     }
     return null;
   }
 
-  function drawHeroFrame(index) {
-    if (!heroCanvas || !heroCtx) return;
-    const img = nearestFrame(index);
-    if (!img) return;
-    const rect = heroCanvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function drawCover(canvas, ctx, img, drawnRef, focusY, biasX, maxDpr) {
+    if (!canvas || !ctx || !img) return drawnRef;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr || 2);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
-    if (heroCanvas.width !== w || heroCanvas.height !== h) {
-      heroCanvas.width = w;
-      heroCanvas.height = h;
-      heroDrawnImg = null;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      drawnRef = null;
     }
-    if (img === heroDrawnImg && w > 2) return;
+    if (img === drawnRef && w > 2) return drawnRef;
     const ir = img.naturalWidth / img.naturalHeight;
     const cr = w / h;
     let dw;
@@ -135,39 +148,64 @@
     if (ir > cr) {
       dh = h;
       dw = h * ir;
-      dx = (w - dw) / 2;
+      dx = (w - dw) * biasX;
       dy = 0;
     } else {
       dw = w;
       dh = w / ir;
       dx = 0;
-      dy = (h - dh) * 0.42;
+      dy = (h - dh) * focusY;
     }
-    heroCtx.drawImage(img, dx, dy, dw, dh);
-    heroDrawnImg = img;
+    ctx.drawImage(img, dx, dy, dw, dh);
+    return img;
   }
 
-  function preloadFrames() {
-    if (reduce || !heroCanvas) return;
+  function drawHeroFrame(index) {
+    const img = nearestFrom(heroFrames, index, FRAME_COUNT);
+    if (!img) return;
+    heroDrawnImg = drawCover(heroCanvas, heroCtx, img, heroDrawnImg, 0.42, 0.5);
+  }
+
+  function drawFinishFrame(index) {
+    const img = nearestFrom(finishFrames, index, FINISH_COUNT);
+    if (!img) return;
+    finishDrawnImg = drawCover(finishCanvas, finishCtx, img, finishDrawnImg, 0.5, 0.55);
+  }
+
+  function preloadPool(pool, count, srcFn, onReady) {
     let next = 0;
     let inflight = 0;
     const limit = 5;
     function pump() {
-      while (next < FRAME_COUNT && inflight < limit) {
+      while (next < count && inflight < limit) {
         const index = next++;
         const img = new Image();
         img.decoding = "async";
-        heroFrames[index] = img;
+        pool[index] = img;
         inflight += 1;
         img.onload = img.onerror = () => {
           inflight -= 1;
-          if (index === heroWanted || !heroDrawnImg) drawHeroFrame(heroWanted);
+          onReady(index);
           pump();
         };
-        img.src = frameSrc(index);
+        img.src = srcFn(index);
       }
     }
     pump();
+  }
+
+  function preloadFrames() {
+    if (reduce) return;
+    if (heroCanvas) {
+      preloadPool(heroFrames, FRAME_COUNT, frameSrc, (index) => {
+        if (index === heroWanted || !heroDrawnImg) drawHeroFrame(heroWanted);
+      });
+    }
+    if (finishCanvas) {
+      preloadPool(finishFrames, FINISH_COUNT, finishSrc, (index) => {
+        if (index === finishWanted || !finishDrawnImg) drawFinishFrame(finishWanted);
+      });
+    }
   }
 
   function playHeroType() {
@@ -324,12 +362,31 @@
       if (rect.bottom > 0 && rect.top < window.innerHeight) {
         const travel = Math.max(1, circuit.offsetHeight - window.innerHeight);
         const lapP = Math.min(1, Math.max(0, -rect.top / travel));
+        const split = 0.74;
+        const trackP = Math.min(1, lapP / split);
+        const logoP = lapP <= split ? 0 : (lapP - split) / (1 - split);
         lapPath.style.strokeDasharray = String(lapLength);
-        lapPath.style.strokeDashoffset = String(lapLength * (1 - lapP));
-        const point = lapPath.getPointAtLength(lapLength * lapP);
-        if (lapMarker) lapMarker.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
-        const sector = Math.min(sectors.length - 1, Math.floor(lapP * sectors.length));
+        lapPath.style.strokeDashoffset = String(lapLength * (1 - trackP));
+        if (brandLetters) brandLetters.style.opacity = String(Math.min(1, logoP * 1.35));
+        if (lapMarker) {
+          const point = lapPath.getPointAtLength(lapLength * (logoP > 0 ? 1 : trackP));
+          lapMarker.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+        }
+        let sector = 0;
+        if (trackP > 0.45) sector = 1;
+        if (logoP > 0.05) sector = 2;
         sectors.forEach((item, index) => item.classList.toggle("on", index <= sector));
+        circuit.classList.toggle("is-brand", logoP > 0.05);
+      }
+    }
+
+    if (!reduce && finish && finishCanvas) {
+      const rect = finish.getBoundingClientRect();
+      if (rect.bottom > -40 && rect.top < window.innerHeight + 40) {
+        const travel = Math.max(1, finish.offsetHeight - window.innerHeight);
+        const fp = Math.min(1, Math.max(0, -rect.top / travel));
+        finishWanted = Math.min(FINISH_COUNT - 1, Math.round(fp * (FINISH_COUNT - 1)));
+        drawFinishFrame(finishWanted);
       }
     }
 
