@@ -169,7 +169,7 @@
   function drawFinishFrame(index) {
     const img = nearestFrom(finishFrames, index, FINISH_COUNT);
     if (!img) return;
-    finishDrawnImg = drawCover(finishCanvas, finishCtx, img, finishDrawnImg, 0.5, 0.55);
+    finishDrawnImg = drawCover(finishCanvas, finishCtx, img, finishDrawnImg, 0.5, 0.5);
   }
 
   function preloadPool(pool, count, srcFn, onReady) {
